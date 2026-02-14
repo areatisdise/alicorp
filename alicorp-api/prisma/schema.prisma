@@ -1,0 +1,114 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Area {
+  id        Int       @id @default(autoincrement())
+  codigo    String    @unique
+  nombre    String
+  estado    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  SubArea   SubArea[]
+}
+
+model Componente {
+  id               Int          @id @default(autoincrement())
+  codigo           String?
+  nombre           String
+  parteEquipoId    Int
+  padreId          Int?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  Componente       Componente?  @relation("ComponenteToComponente", fields: [padreId], references: [id])
+  other_Componente Componente[] @relation("ComponenteToComponente")
+  ParteEquipo      ParteEquipo  @relation(fields: [parteEquipoId], references: [id], onDelete: Cascade)
+
+  @@index([padreId])
+  @@index([parteEquipoId])
+}
+
+model Equipo {
+  id              Int           @id @default(autoincrement())
+  codigo          String        @unique
+  nombre          String
+  tipo            TipoEquipo
+  fabricante      String?
+  modelo          String?
+  numeroParte     String?
+  numeroSerie     String?
+  anioFabricacion Int?
+  indicadorABC    IndicadorABC?
+  imagenUrl       String?
+  procesoId       Int
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  Proceso         Proceso       @relation(fields: [procesoId], references: [id], onDelete: Cascade)
+  ParteEquipo     ParteEquipo[]
+
+  @@index([procesoId])
+}
+
+model ParteEquipo {
+  id         Int          @id @default(autoincrement())
+  codigo     String?
+  nombre     String
+  equipoId   Int
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  Componente Componente[]
+  Equipo     Equipo       @relation(fields: [equipoId], references: [id], onDelete: Cascade)
+
+  @@index([equipoId])
+}
+
+model Proceso {
+  id        Int      @id @default(autoincrement())
+  codigo    String   @unique
+  nombre    String
+  subAreaId Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Equipo    Equipo[]
+  SubArea   SubArea  @relation(fields: [subAreaId], references: [id], onDelete: Cascade)
+
+  @@index([subAreaId])
+}
+
+model SubArea {
+  id        Int       @id @default(autoincrement())
+  codigo    String    @unique
+  nombre    String
+  areaId    Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  Proceso   Proceso[]
+  Area      Area      @relation(fields: [areaId], references: [id], onDelete: Cascade)
+
+  @@index([areaId])
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum IndicadorABC {
+  A
+  B
+  C
+}
+
+enum TipoEquipo {
+  M
+  Q
+}

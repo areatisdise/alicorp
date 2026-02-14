@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Prueba API NestJS</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 5px 0; border-bottom: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <h1>Áreas</h1>
+  <ul id="areasList"></ul>
+
+  <h2>Agregar Área</h2>
+  <form id="areaForm">
+    <input type="text" id="codigo" placeholder="Código" required>
+    <input type="text" id="nombre" placeholder="Nombre" required>
+    <button type="submit">Crear</button>
+  </form>
+
+  <script>
+    const baseUrl = 'http://localhost:3000/areas'; // Cambia si tu API está en otro puerto
+
+    const areasList = document.getElementById('areasList');
+    const form = document.getElementById('areaForm');
+
+    // Función para listar áreas
+    async function fetchAreas() {
+      const res = await fetch(baseUrl);
+      const areas = await res.json();
+      areasList.innerHTML = areas.map(area => `<li>${area.codigo} - ${area.nombre}</li>`).join('');
+    }
+
+    // Cargar áreas al inicio
+    fetchAreas();
+
+    // Crear nueva área
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const codigo = document.getElementById('codigo').value;
+      const nombre = document.getElementById('nombre').value;
+
+      await fetch(baseUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo, nombre })
+      });
+
+      form.reset();
+      fetchAreas();
+    });
+  </script>
+</body>
+</html>

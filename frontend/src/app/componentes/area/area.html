@@ -1,0 +1,93 @@
+<div class="container">
+  <h1>Gestión de Áreas</h1>
+  
+  <!-- Mensajes -->
+  <div *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </div>
+  <div *ngIf="error" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Formulario para crear área -->
+  <div class="form-section">
+    <h2>Crear Nueva Área</h2>
+    <form #areaForm="ngForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="codigo">Código:</label>
+        <input
+          type="text"
+          id="codigo"
+          name="codigo"
+          [(ngModel)]="newArea.codigo"
+          required
+          #codigo="ngModel"
+          class="form-control"
+          [class.is-invalid]="codigo.invalid && codigo.touched"
+        />
+        <div *ngIf="codigo.invalid && codigo.touched" class="invalid-feedback">
+          El código es requerido
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="nombre">Nombre:</label>
+        <input
+          type="text"
+          id="nombre"
+          name="nombre"
+          [(ngModel)]="newArea.nombre"
+          required
+          #nombre="ngModel"
+          class="form-control"
+          [class.is-invalid]="nombre.invalid && nombre.touched"
+        />
+        <div *ngIf="nombre.invalid && nombre.touched" class="invalid-feedback">
+          El nombre es requerido
+        </div>
+      </div>
+      
+      <button 
+        type="submit" 
+        [disabled]="areaForm.invalid || loading" 
+        class="btn btn-primary"
+      >
+        <span *ngIf="loading" class="spinner"></span>
+        {{ loading ? 'Guardando...' : 'Guardar Área' }}
+      </button>
+    </form>
+  </div>
+
+  <!-- Lista de áreas -->
+  <div class="list-section">
+    <h2>Lista de Áreas</h2>
+    <div *ngIf="loading && areas.length === 0" class="loading">Cargando...</div>
+    
+    <div class="areas-grid">
+      <div *ngFor="let area of areas" class="area-card">
+        <h3>{{ area.nombre }}</h3>
+        <p><strong>Código:</strong> {{ area.codigo }}</p>
+        <p><strong>Estado:</strong> 
+          <span [class.active]="area.estado" [class.inactive]="!area.estado">
+            {{ area.estado ? 'Activo' : 'Inactivo' }}
+          </span>
+        </p>
+        <p><strong>Subáreas:</strong> {{ area.SubArea?.length || 0 }}</p>
+        <p><strong>Creado:</strong> {{ area.createdAt | date:'short' }}</p>
+        
+        <div class="actions">
+          <button (click)="toggleEstado(area)" class="btn btn-warning" [disabled]="loading">
+            {{ area.estado ? 'Desactivar' : 'Activar' }}
+          </button>
+          <button (click)="deleteArea(area)" class="btn btn-danger" [disabled]="loading">
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div *ngIf="!loading && areas.length === 0" class="no-data">
+      No hay áreas registradas
+    </div>
+  </div>
+</div>
